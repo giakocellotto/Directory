@@ -7,6 +7,8 @@ import { useUi, ErrorNote } from '../lib/ui.jsx';
 import { must } from '../lib/data.js';
 import { normalizeUrl } from '../lib/format.js';
 import { fontMeta, DEFAULT_FONT } from '../lib/fontmeta.js';
+import { DEMO } from '../lib/supabase.js';
+import { resetDemo } from '../lib/demo.js';
 
 const FONT_MAX = 5 * 1024 * 1024;
 const LOCAL_FONT_MAX = 3 * 1024 * 1024; // logged-out fonts live in the browser storage
@@ -80,6 +82,13 @@ export function AppearanceSettings({ showReset = true }) {
   return (
     <div className="settings">
       <ErrorNote error={error} />
+      {DEMO && (
+        <div className="set-row">
+          <div className="set-label">Demo<small>Everything is saved on this device only.</small></div>
+          <div className="row"><span className="small muted-dark">Sign up with giakocellotto@gmail.com to try the Admin.</span>
+            <button type="button" className="btn ghost" onClick={resetDemo}>Reset demo</button></div>
+        </div>
+      )}
       <div className="set-row">
         <div className="set-label">Theme</div>
         <Seg label="Theme" value={prefs.theme} onChange={(theme) => update({ theme })}
@@ -232,7 +241,7 @@ export function ProfileSettings() {
       </div>
       <div className="set-row">
         <div />
-        <div className="row"><button className="btn primary" disabled={busy}>Save profile</button><Link className="btn ghost" to={`/u/${profile.username}`}>View profile</Link></div>
+        <div className="row"><button className="btn primary" disabled={busy}>Save profile</button><Link className="btn ghost" to={`/u/${profile.username}`}>View profile</Link>{isAdmin && <Link className="btn" to="/admin">Admin</Link>}</div>
       </div>
     </form>
   );
