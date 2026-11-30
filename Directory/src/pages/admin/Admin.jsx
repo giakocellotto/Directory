@@ -54,20 +54,22 @@ function CatalogueAdmin() {
       {q.loading && !q.data ? <Loading /> : (
         <div className="table-wrap">
           <table className="table">
-            <thead><tr><th>Name</th><th>Location</th><th>Status</th><th>Saves</th><th>Updated</th><th /></tr></thead>
+            <thead><tr><th>Name</th><th>Location</th><th>Status</th><th className="m-hide">Saves</th><th className="m-hide">Updated</th><th className="m-hide" /></tr></thead>
             <tbody>
               {rows.map((f) => (
                 <tr key={f.id}>
                   <td><Link to={`/admin/foundries/${f.id}`} style={{ color: 'var(--black)' }}>{f.name}</Link></td>
                   <td className="muted-dark">{place(f) || '—'}</td>
-                  <td className="row" style={{ gap: 4 }}>
-                    {!f.is_published && <span className="badge dark">Hidden</span>}
-                    {f.needs_review && <span className="badge">To review</span>}
-                    {f.is_published && !f.needs_review && <span className="muted xsmall">Live</span>}
+                  <td>
+                    <span className="status-cell">
+                      {!f.is_published && <span className="badge dark">Hidden</span>}
+                      {f.needs_review && <span className="badge">To review</span>}
+                      {f.is_published && !f.needs_review && <span className="muted xsmall">Live</span>}
+                    </span>
                   </td>
-                  <td>{f.save_count}</td>
-                  <td className="muted">{fmtDate(f.updated_at)}</td>
-                  <td style={{ whiteSpace: 'nowrap' }}><Link className="linkbtn" to={`/admin/foundries/${f.id}`}>Edit</Link> · <Link className="linkbtn" to={`/foundries/${f.slug}`}>View</Link></td>
+                  <td className="m-hide">{f.save_count}</td>
+                  <td className="muted m-hide">{fmtDate(f.updated_at)}</td>
+                  <td className="m-hide" style={{ whiteSpace: 'nowrap' }}><Link className="linkbtn" to={`/admin/foundries/${f.id}`}>Edit</Link> · <Link className="linkbtn" to={`/foundries/${f.slug}`}>View</Link></td>
                 </tr>
               ))}
             </tbody>
@@ -140,16 +142,16 @@ function UsersAdmin() {
         <div className="table-wrap">
           <p className="muted small" style={{ marginBottom: 14 }}>{q.data?.length} registered users</p>
           <table className="table">
-            <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Verified</th><th>Folders</th><th>Saved</th><th>Joined</th></tr></thead>
+            <thead><tr><th>Username</th><th>Email</th><th>Role</th><th className="m-hide">Verified</th><th className="m-hide">Folders</th><th className="m-hide">Saved</th><th className="m-hide">Joined</th></tr></thead>
             <tbody>
               {q.data?.map((u) => (
                 <tr key={u.id}>
                   <td><Link to={`/u/${u.username}`} style={{ color: 'var(--black)' }}>@{u.username}</Link></td>
                   <td className="muted-dark">{u.email}</td>
                   <td>{u.role === 'admin' ? <span className="badge dark">Admin</span> : 'User'}</td>
-                  <td>{u.email_confirmed ? 'Yes' : <span className="muted">Pending</span>}</td>
-                  <td>{u.blocks}</td><td>{u.saved}</td>
-                  <td className="muted">{fmtDate(u.created_at)}</td>
+                  <td className="m-hide">{u.email_confirmed ? 'Yes' : <span className="muted">Pending</span>}</td>
+                  <td className="m-hide">{u.blocks}</td><td className="m-hide">{u.saved}</td>
+                  <td className="muted m-hide">{fmtDate(u.created_at)}</td>
                 </tr>
               ))}
             </tbody>
