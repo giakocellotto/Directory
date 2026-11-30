@@ -10,7 +10,7 @@ import { domain, fmtDate, plural } from '../lib/format.js';
 
 export function Profile() {
   const { username } = useParams();
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const q = useQuery(async () => {
     const p = must(await supabase.from('profiles').select('id, username, display_name, bio, website, created_at, role, avatar_url').eq('username', username.toLowerCase()).maybeSingle());
     if (!p) return null;
@@ -43,6 +43,7 @@ export function Profile() {
           <Link to="/folders" className="btn">My Folders</Link>
           <Link to="/saved" className="btn">Saved</Link>
           <Link to="/settings" className="btn">Edit profile</Link>
+          {isAdmin && <Link to="/admin" className="btn primary">Admin</Link>}
         </>} />
       </div>
       </div>
