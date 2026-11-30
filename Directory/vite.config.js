@@ -2,12 +2,15 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
+const DEMO = process.env.VITE_DEMO === '1';
+
 export default defineConfig({
+  base: DEMO ? './' : '/',
   plugins: [
     react(),
-    VitePWA({
+    !DEMO && VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['icons/*.png', 'splash/*.png', 'favicon.svg', 'fonts/*.woff2'],
+      includeAssets: ['icons/*.png', 'splash/*.png', 'favicon.svg'],
       manifest: {
         name: 'Directory',
         short_name: 'Directory',

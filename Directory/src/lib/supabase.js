@@ -1,11 +1,14 @@
 import { createClient } from '@supabase/supabase-js';
+import { createDemoClient } from './demo.js';
+
+export const DEMO = import.meta.env.VITE_DEMO === '1';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-export const configured = Boolean(url && key);
+export const configured = DEMO || Boolean(url && key);
 
-export const supabase = configured
+export const supabase = DEMO ? createDemoClient() : configured
   ? createClient(url, key, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'pkce' }
     })

@@ -60,3 +60,25 @@ out.append("commit;")
 p = os.path.join(os.path.dirname(__file__), "..", "supabase", "migrations", "0002_seed.sql")
 open(p, "w").write("\n".join(out) + "\n")
 print("wrote", os.path.normpath(p), "|", len(F), "foundries,", sum(not f["review"] for f in F), "with full profile")
+
+# ---- demo-mode data (same catalogue, as JSON for the in-browser demo) ----
+import json, uuid as _uuid
+ns = _uuid.UUID('6f1c1d3e-0000-4000-8000-000000000000')
+cats = [dict(id=str(_uuid.uuid5(ns, 'cat-' + s)), name=n, slug=s, kind=k, position=i, created_at=None)
+        for k, lst in (('style', STYLES), ('category', CATEGORIES)) for i, (n, s) in enumerate(lst)]
+cat_id = {c['slug']: c['id'] for c in cats}
+founds, fcs = [], []
+for f in F:
+    fid = str(_uuid.uuid5(ns, 'f-' + f['slug']))
+    founds.append(dict(id=fid, slug=f['slug'], name=f['name'], short_description=f['short'], description=f['desc'], about=None,
+                       country=f['country'], city=f['city'], website_url=f['url'], image_url=None, typefaces=f['typefaces'],
+                       tags=f['tags'], is_published=True, needs_review=f['review'], save_count=0))
+    for c in f['styles'] + f['cats']: fcs.append(dict(foundry_id=fid, category_id=cat_id[c]))
+sel = '00000000-0000-0000-0000-000000000001'
+fid_of = {x['slug']: x['id'] for x in founds}
+demo = dict(categories=cats, foundries=founds, foundry_categories=fcs,
+            hot_selections=[dict(id=sel, title='First selection', note=None, publish_at=None, expires_at=None, created_by=None)],
+            hot_foundries=[dict(id=str(_uuid.uuid5(ns, 'h-' + s)), selection_id=sel, foundry_id=fid_of[s], position=i) for i, s in enumerate(hot, 1)])
+pj = os.path.join(os.path.dirname(__file__), '..', 'src', 'demo', 'seed.json')
+open(pj, 'w').write(json.dumps(demo, ensure_ascii=False))
+print('wrote', os.path.normpath(pj))

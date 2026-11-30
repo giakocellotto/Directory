@@ -1,5 +1,5 @@
 {
-  "name": "type-foundry-directory",
+  "name": "directory",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "create-admin": "node scripts/create-admin.mjs",
     "icons": "node scripts/make-icons.mjs",
-    "seed:build": "python3 scripts/build_seed.py"
+    "seed:build": "python3 scripts/build_seed.py",
+    "build:demo": "VITE_DEMO=1 vite build --outDir dist-demo"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

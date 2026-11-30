@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { configured } from './lib/supabase.js';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { configured, DEMO } from './lib/supabase.js';
+
+const Router = DEMO ? HashRouter : BrowserRouter;
 import { AuthProvider, useAuth } from './lib/auth.jsx';
 import { UiProvider, Loading, Empty } from './lib/ui.jsx';
 import { SavedProvider } from './lib/saved.jsx';
@@ -101,7 +103,7 @@ function NotConfigured() {
 export default function App() {
   if (!configured) return <NotConfigured />;
   return (
-    <BrowserRouter>
+    <Router>
       <UiProvider>
         <AuthProvider>
           <PrefsProvider>
@@ -109,6 +111,6 @@ export default function App() {
           </PrefsProvider>
         </AuthProvider>
       </UiProvider>
-    </BrowserRouter>
+    </Router>
   );
 }
