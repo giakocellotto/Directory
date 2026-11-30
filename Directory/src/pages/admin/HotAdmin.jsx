@@ -40,7 +40,7 @@ export default function HotAdmin() {
       </div>
 
       <div className="panel">
-        <div className="row"><h3>Live now</h3><span className="spacer" />{live && <button className="btn" onClick={() => setEditing(live)}>Edit live selection</button>}</div>
+        <div className="row"><h3>Live now</h3><span className="spacer" />{live && <button className="btn sm" onClick={() => setEditing(live)}>Edit live selection</button>}</div>
         {live ? <SelSummary s={live} /> : <p className="muted small">Nothing published yet.</p>}
       </div>
 

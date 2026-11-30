@@ -57,7 +57,7 @@ export default function FoundryBrowser({ withQuery = false }) {
     <>
       {withQuery && (
         <input className="search-big" autoFocus value={q} onChange={(e) => setQ(e.target.value)}
-          placeholder="Search by name, city, country, style, typeface…" aria-label="Search the directory" enterKeyHint="search" />
+          placeholder="Name, city, style, typeface…" aria-label="Search the directory" enterKeyHint="search" />
       )}
       <div className="filters">
         <select className="select" value={get('style')} onChange={(e) => set('style', e.target.value)} aria-label="Style">
