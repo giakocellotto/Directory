@@ -4,7 +4,7 @@ import { useAuth } from '../lib/auth.jsx';
 import { useQuery, fetchCatalogueCount, fetchMyFolderCount, fetchRandomNames } from '../lib/data.js';
 
 /* The floating bar of the phone layout: two rows. The pill slides between Explore and Folders, by tap or by
-   dragging it; About and Search have their own box and simply light up. */
+   dragging it; About has its own box and lights up; the second row is the search field itself. */
 
 const PATHS = ['/', '/folders', '/about', '/search'];
 const SLIDES = 2; // the first two entries share the pill
@@ -57,6 +57,9 @@ function Bar() {
   const [over, setOver] = useState(null); // entry under the finger while dragging
   const shown = over ?? active;
 
+  const nav = useRef(null);
+  const veil = useRef(null);
+  const rest = useRef(null); // marks where the bar sits without the keyboard
   const main = useRef(null);
   const pill = useRef(null);
   const links = useRef([]);
@@ -172,8 +175,9 @@ function Bar() {
 
   return (
     <>
-      <div className="dock-veil" aria-hidden="true" />
-      <nav className="dock" aria-label="Main">
+      <div className="dock-veil" aria-hidden="true" ref={veil} />
+      <i className="dock-rest" ref={rest} />
+      <nav className="dock" aria-label="Main" ref={nav}>
         <div className="dock-box dock-main" ref={main} onClickCapture={onClickCapture}
           onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={(e) => end(e)} onPointerCancel={(e) => end(e, true)}>
           <i className="dock-pill" ref={pill} style={{ opacity: onPill ? 1 : 0 }} />
@@ -181,9 +185,93 @@ function Bar() {
           {entry(1, 'dock-a', <><span>Folders</span>{count(mine.data)}</>)}
         </div>
         <div className="dock-box dock-about">{entry(2, 'dock-a', <span>About</span>)}</div>
-        <div className="dock-box dock-search">{entry(3, 'dock-a', <><span>Search</span><Suggestion still={still} /><Lens /></>, 'Search')}</div>
+        <SearchField nav={nav} veil={veil} rest={rest} still={still} onOpen={() => { if (pathname !== PATHS[3]) visit(3); }} />
       </nav>
     </>
+  );
+}
+
+const HEADER = 52;
+
+/** The second row: you type here, on any page, and the results open underneath (the query lives in the address, ?q=). */
+function SearchField({ nav, veil, rest, still, onOpen }) {
+  const { pathname, search } = useLocation();
+  const navigate = useNavigate();
+  const here = pathname === PATHS[3];
+  const [text, setText] = useState('');
+  const [focused, setFocused] = useState(false);
+  const input = useRef(null);
+  const typed = useRef(false); // the text was changed by hand, not by the address
+
+  useEffect(() => {
+    if (here && document.activeElement === input.current) return; // never overwrite what is being typed
+    typed.current = false;
+    setText(here ? new URLSearchParams(search).get('q') || '' : '');
+    if (!here) input.current.blur();
+  }, [here, search]);
+
+  const send = (value) => {
+    const p = new URLSearchParams(here ? search : '');
+    if (value.trim()) p.set('q', value.trim()); else p.delete('q');
+    typed.current = false;
+    navigate({ pathname: PATHS[3], search: p.toString() }, { replace: true });
+  };
+  useEffect(() => {
+    if (!typed.current) return;
+    const t = setTimeout(() => { if (typed.current) { send(text); showResults(text); } }, 180);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [text]);
+
+  /** With the keyboard open there is little room: bring the results right under the header. */
+  const showResults = (value) => {
+    if (!document.documentElement.classList.contains('bar-typing')) return;
+    const line = document.querySelector('.filters .count');
+    if (!line) return;
+    const top = value.trim() ? window.scrollY + line.getBoundingClientRect().top - Math.max(HEADER, window.visualViewport.offsetTop) - 10 : 0;
+    window.scrollTo({ top, behavior: still ? 'auto' : 'smooth' });
+  };
+
+  // ride on top of the on-screen keyboard: only this row, the other one steps aside
+  useEffect(() => {
+    const view = window.visualViewport;
+    if (!focused || !view) return;
+    const root = document.documentElement, bar = nav.current, back = veil.current;
+    const place = (e) => {
+      const open = root.clientHeight - view.height * view.scale > 150;
+      const lift = open ? rest.current.getBoundingClientRect().bottom + 8 - (view.offsetTop + view.height) : 0;
+      root.classList.toggle('bar-typing', open);
+      bar.style.transition = back.style.transition = e?.type === 'scroll' ? 'none' : ''; // glides with the keyboard, sticks while scrolling
+      bar.style.transform = lift ? `translateY(${-lift}px)` : '';
+      back.style.transform = open ? `translateY(${42 - lift}px)` : '';
+    };
+    const dismiss = (e) => { if (!bar.contains(e.target)) input.current?.blur(); }; // scrolling the results closes the keyboard
+    place();
+    view.addEventListener('resize', place); view.addEventListener('scroll', place);
+    document.addEventListener('touchmove', dismiss, { passive: true });
+    return () => {
+      view.removeEventListener('resize', place); view.removeEventListener('scroll', place);
+      document.removeEventListener('touchmove', dismiss);
+      root.classList.remove('bar-typing'); bar.style.transform = ''; back.style.transform = '';
+    };
+  }, [focused, nav, veil, rest]);
+
+  const change = (value) => { typed.current = true; setText(value); };
+  return (
+    <form className="dock-box dock-search" role="search" onSubmit={(e) => { e.preventDefault(); if (typed.current) send(text); input.current.blur(); }}>
+      <div className="dock-a">
+        {!text && <span aria-hidden="true">{focused ? 'Name, city, style, typeface…' : 'Search'}</span>}
+        {!text && !focused && <Suggestion still={still} />}
+        <input ref={input} className="dock-input" value={text} onChange={(e) => change(e.target.value)}
+          onFocus={() => { setFocused(true); onOpen(); }} onBlur={() => setFocused(false)}
+          aria-label="Search the directory" type="text" enterKeyHint="search" autoComplete="off" autoCorrect="off" autoCapitalize="none" spellCheck={false} />
+        {text
+          ? <button type="button" className="dock-clear" aria-label="Clear" onPointerDown={(e) => e.preventDefault()} onClick={() => { change(''); input.current.focus(); }}>
+              <svg className="lens" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><path d="M2.5 2.5l9 9M11.5 2.5l-9 9" /></svg>
+            </button>
+          : <Lens />}
+      </div>
+    </form>
   );
 }
 
