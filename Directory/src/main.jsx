@@ -11,9 +11,10 @@ applyEarlyPrefs();
 const isTextField = (el) => el && (el.tagName === 'TEXTAREA' ||
   (el.tagName === 'INPUT' && !['checkbox', 'radio', 'button', 'submit', 'file', 'range'].includes(el.type)));
 const view = window.visualViewport;
+// (the search field of the bar is the exception: there the bar rides on top of the keyboard, see Dock.jsx)
 const checkKeyboard = () => {
   const covered = view ? document.documentElement.clientHeight - view.height * view.scale : 0;
-  document.documentElement.classList.toggle('kb-open', isTextField(document.activeElement) && covered > 150);
+  document.documentElement.classList.toggle('kb-open', isTextField(document.activeElement) && !document.activeElement.closest('.dock') && covered > 150);
 };
 view?.addEventListener('resize', checkKeyboard);
 document.addEventListener('focusin', checkKeyboard);
