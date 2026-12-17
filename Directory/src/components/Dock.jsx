@@ -86,7 +86,7 @@ function Bar() {
       let far = 0;
       for (const k of ['l', 'r']) {
         const front = (s.to[k] > s.cur[k]) === (k === 'r');
-        [s.cur[k], s.vel[k]] = spring(s.cur[k], s.vel[k], s.to[k], s.drag ? 42 : front ? 15 : 11.5, dt);
+        [s.cur[k], s.vel[k]] = spring(s.cur[k], s.vel[k], s.to[k], s.drag ? 42 : front ? 19.5 : 15, dt);
         far = Math.max(far, Math.abs(s.to[k] - s.cur[k]), Math.abs(s.vel[k]) / 60);
       }
       if (far < 0.2) { snap(s.to); return; }
