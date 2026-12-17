@@ -379,7 +379,7 @@ a.tile:hover, .tile.clickable:hover { border-color: var(--line-strong); }
   .input, .textarea, .select { font-size: 16px; } /* avoids iOS zoom on focus */
   .footer { padding-bottom: calc(var(--dock-h) + var(--safe-bottom) + 40px); }
   .toasts { bottom: calc(var(--dock-h) + var(--safe-bottom) + 24px); }
-  .search-big { font-size: 23px; }
+  .search-big { display: none; }
 
   /* floating bar: two rows, one pill (components/Dock.jsx) */
   .dock, .dock-veil { position: fixed; z-index: 60; }
@@ -419,13 +419,29 @@ a.tile:hover, .tile.clickable:hover { border-color: var(--line-strong); }
   .dock-about .dock-a { padding-left: 14px; padding-right: 14px; }
   .dock-a.on { color: var(--black); }
   .dock-about .on { background: var(--dock-pill); } /* About lights up in place */
-  .dock-search .on { color: var(--bar-ink); } /* Search always looks the same, like a field */
   .dock-a > .dock-n { margin: 1.4px 0 0 auto; padding-left: 8px; font-size: 11px; color: var(--grey); } /* at the right edge, smaller and lighter than the label, on the same baseline */
   .dock-words { position: relative; flex: 1; align-self: stretch; min-width: 0; margin: calc(var(--nudge) * -1) 8px 0 .3em; }
   .dock-word { position: absolute; inset: 0; display: flex; align-items: center; padding-top: var(--nudge); }
   .dock-word.in { animation: word-in .55s cubic-bezier(.2,.65,.1,1) .04s both, word-clear .4s linear .04s both; }
   .dock-word.out { animation: word-out .55s cubic-bezier(.25,.5,.1,1) both, word-blur .36s linear both; }
   .dock .lens { margin-top: calc(var(--nudge) * -1); }
+  /* the search field: real 16px text, so that iOS does not zoom, drawn at 13px like the other labels */
+  .dock-search .lens { margin-left: auto; pointer-events: none; }
+  .dock-search .dock-a::after { display: none; }
+  .dock-input {
+    position: absolute; left: 0; top: -4px; width: calc((100% - 38px) / .8125); height: calc(38px / .8125); transform: scale(.8125); transform-origin: 0 0;
+    padding: 1px 0 0 calc(10px / .8125); border: 0; border-radius: 0; background: none; outline: none; color: var(--black); -webkit-user-select: text; user-select: text;
+  }
+  .dock-clear { position: absolute; right: -4px; top: -4px; width: 38px; height: 38px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+  .dock-clear .lens { margin: 0; }
+  .dock-rest { position: fixed; bottom: max(var(--pad), var(--safe-bottom)); height: 0; visibility: hidden; }
+  /* keyboard open: the first row steps aside */
+  .dock, .dock-veil { transition: transform .18s ease-out; }
+  .dock-main, .dock-about { transition: opacity .15s; }
+  .bar-typing .dock-main, .bar-typing .dock-about { opacity: 0; pointer-events: none; }
+  /* Search page: the field is in the bar, at the top only the categories */
+  .search-page .page-head { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* still there for screen readers */
+  .search-page { min-height: calc(100vh - 100px); } /* room to bring even a single result under the header */
   .dock a:focus-visible { outline: 2px solid var(--black); outline-offset: -2px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -533,7 +549,6 @@ a.tile:hover, .tile.clickable:hover { border-color: var(--line-strong); }
   .filters .select, .filters .input { font-size: 16px !important; }
   /* 3. no floating bar over the keyboard */
   .kb-open .dock, .kb-open .dock-veil { display: none; }
-  input.search-big:not([type=checkbox]):not([type=radio]):not([type=file]) { font-size: 18px !important; padding: 4px 0 8px; }
 }
 /* compact button for panel headers (same optical centring as .btn) */
 .btn.sm, .sel-row .btn { min-height: 28px !important; padding: 5px 10px 3px !important; font-size: 13px; }
