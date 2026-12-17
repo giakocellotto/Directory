@@ -59,7 +59,7 @@ function Bar() {
 
   const nav = useRef(null);
   const veil = useRef(null);
-  const rest = useRef(null); // marks where the bar sits without the keyboard
+  const rest = useRef(null); // as tall as the screen down to the foot of the bar, without the keyboard
   const main = useRef(null);
   const pill = useRef(null);
   const links = useRef([]);
@@ -191,8 +191,6 @@ function Bar() {
   );
 }
 
-const HEADER = 52;
-
 /** The second row: you type here, on any page, and the results open underneath (the query lives in the address, ?q=). */
 function SearchField({ nav, veil, rest, still, onOpen }) {
   const { pathname, search } = useLocation();
@@ -218,41 +216,51 @@ function SearchField({ nav, veil, rest, still, onOpen }) {
   };
   useEffect(() => {
     if (!typed.current) return;
-    const t = setTimeout(() => { if (typed.current) { send(text); showResults(text); } }, 180);
+    const t = setTimeout(() => { if (typed.current) { send(text); toTop(); } }, 180);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text]);
 
-  /** With the keyboard open there is little room: bring the results right under the header. */
-  const showResults = (value) => {
-    if (!document.documentElement.classList.contains('bar-typing')) return;
-    const line = document.querySelector('.filters .count');
-    if (!line) return;
-    const top = value.trim() ? window.scrollY + line.getBoundingClientRect().top - Math.max(HEADER, window.visualViewport.offsetTop) - 10 : 0;
-    window.scrollTo({ top, behavior: still ? 'auto' : 'smooth' });
-  };
+  /* While the keyboard is open the page stays still at the top. On iPhone scrolling would only slide the
+     visible window over the page, header and bar included: the results come up by hiding the categories instead. */
+  const toTop = () => { if (document.documentElement.classList.contains('bar-typing')) window.scrollTo(0, 0); };
+  const written = useRef(false); written.current = !!text;
+  const later = useRef(0);
+  useLayoutEffect(() => {
+    const c = document.documentElement.classList;
+    if (c.contains('bar-typing')) c.toggle('bar-text', !!text);
+  }, [text]);
 
   // ride on top of the on-screen keyboard: only this row, the other one steps aside
   useEffect(() => {
     const view = window.visualViewport;
     if (!focused || !view) return;
     const root = document.documentElement, bar = nav.current, back = veil.current;
+    let was = false;
+    clearTimeout(later.current);
     const place = (e) => {
       const open = root.clientHeight - view.height * view.scale > 150;
-      const lift = open ? rest.current.getBoundingClientRect().bottom + 8 - (view.offsetTop + view.height) : 0;
+      // only lengths, no positions: iPhone measures positions from the visible window, other browsers from the page
+      const lift = open ? rest.current.offsetHeight + 8 - (view.offsetTop + view.height) : 0;
       root.classList.toggle('bar-typing', open);
+      root.classList.toggle('bar-text', open && written.current);
       bar.style.transition = back.style.transition = e?.type === 'scroll' ? 'none' : ''; // glides with the keyboard, sticks while scrolling
       bar.style.transform = lift ? `translateY(${-lift}px)` : '';
       back.style.transform = open ? `translateY(${42 - lift}px)` : '';
+      const opened = open && !was;
+      was = open;
+      if (opened) toTop();
     };
     const dismiss = (e) => { if (!bar.contains(e.target)) input.current?.blur(); }; // scrolling the results closes the keyboard
     place();
-    view.addEventListener('resize', place); view.addEventListener('scroll', place);
+    view.addEventListener('resize', place); view.addEventListener('scroll', place); window.addEventListener('scroll', place);
     document.addEventListener('touchmove', dismiss, { passive: true });
     return () => {
-      view.removeEventListener('resize', place); view.removeEventListener('scroll', place);
+      view.removeEventListener('resize', place); view.removeEventListener('scroll', place); window.removeEventListener('scroll', place);
       document.removeEventListener('touchmove', dismiss);
-      root.classList.remove('bar-typing'); bar.style.transform = ''; back.style.transform = '';
+      root.classList.remove('bar-typing');
+      later.current = setTimeout(() => root.classList.remove('bar-text'), 320); // not at once: a tap on a result must land before the page moves
+      bar.style.transition = back.style.transition = ''; bar.style.transform = back.style.transform = '';
     };
   }, [focused, nav, veil, rest]);
 
