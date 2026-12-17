@@ -6,7 +6,8 @@ const Router = DEMO ? HashRouter : BrowserRouter;
 import { AuthProvider, useAuth } from './lib/auth.jsx';
 import { UiProvider, Loading, Empty } from './lib/ui.jsx';
 import { SavedProvider } from './lib/saved.jsx';
-import { Header, TabBar, Footer } from './components/Chrome.jsx';
+import { Header, Footer } from './components/Chrome.jsx';
+import Dock from './components/Dock.jsx';
 import ConnectModal from './components/ConnectModal.jsx';
 import Explore from './pages/Explore.jsx';
 import { AllFoundries, SearchPage, Hot } from './pages/Catalog.jsx';
@@ -16,6 +17,7 @@ import BlockDetail from './pages/BlockDetail.jsx';
 import { Login, Signup, Forgot, ResetPassword } from './pages/Auth.jsx';
 import { Profile } from './pages/Profile.jsx';
 import Settings from './pages/Settings.jsx';
+import About from './pages/About.jsx';
 import { PrefsProvider } from './lib/prefs.jsx';
 import Admin from './pages/admin/Admin.jsx';
 import FoundryEdit from './pages/admin/FoundryEdit.jsx';
@@ -74,6 +76,7 @@ function Shell() {
           <Route path="/saved" element={<RequireAuth><Saved /></RequireAuth>} />
           <Route path="/me" element={<RequireAuth><Me /></RequireAuth>} />
           <Route path="/u/:username" element={<Profile />} />
+          <Route path="/about" element={<About />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
@@ -85,7 +88,7 @@ function Shell() {
         </Routes>
       </main>
       <Footer />
-      <TabBar />
+      <Dock />
       <ConnectModal />
     </SavedProvider>
   );
