@@ -418,7 +418,8 @@ a.tile:hover, .tile.clickable:hover { border-color: var(--line-strong); }
   .dock-a::after { content: ""; position: absolute; inset: -6px 0; } /* finger area: 42px */
   .dock-about .dock-a { padding-left: 14px; padding-right: 14px; }
   .dock-a.on { color: var(--black); }
-  .dock-about .on, .dock-search .on { background: var(--dock-pill); } /* About and Search light up in place */
+  .dock-about .on { background: var(--dock-pill); } /* About lights up in place */
+  .dock-search .on { color: var(--bar-ink); } /* Search always looks the same, like a field */
   .dock-a > .dock-n { margin: 1.4px 0 0 auto; padding-left: 8px; font-size: 11px; color: var(--grey); } /* at the right edge, smaller and lighter than the label, on the same baseline */
   .dock-words { position: relative; flex: 1; align-self: stretch; min-width: 0; margin: calc(var(--nudge) * -1) 8px 0 .3em; }
   .dock-word { position: absolute; inset: 0; display: flex; align-items: center; padding-top: var(--nudge); }
