@@ -17,10 +17,10 @@ export function AllFoundries() {
 
 export function SearchPage() {
   return (
-    <>
+    <div className="search-page">
       <PageHead crumbs={[{ label: 'Directory', to: '/' }, { label: 'Search' }]} />
       <FoundryBrowser withQuery />
-    </>
+    </div>
   );
 }
 
