@@ -56,7 +56,7 @@ export default function FoundryBrowser({ withQuery = false }) {
   return (
     <>
       {withQuery && (
-        <input className="search-big" autoFocus value={q} onChange={(e) => setQ(e.target.value)}
+        <input className="search-big" autoFocus={!window.matchMedia('(max-width: 760px)').matches} value={q} onChange={(e) => setQ(e.target.value)}
           placeholder="Name, city, style, typeface…" aria-label="Search the directory" enterKeyHint="search" />
       )}
       <div className="filters">

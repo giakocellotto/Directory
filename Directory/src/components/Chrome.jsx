@@ -61,6 +61,7 @@ export function Footer() {
         </div>
       </div>
       <span className="spacer" />
+      <Link to="/about">About</Link>
       <Link to="/saved">Saved</Link>
       <Link to="/settings">Settings</Link>
       {isAdmin && <Link to="/admin">Admin</Link>}
