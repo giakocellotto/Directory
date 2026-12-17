@@ -37,6 +37,17 @@ export function useRealtime(tables, onChange) {
 
 const must = ({ data, error }) => { if (error) throw error; return data; };
 
+const PAGE = 1000;
+/** Supabase returns at most 1000 rows per request: ask for one page after another until the rows end. */
+export async function fetchAll(query) {
+  const all = [];
+  for (let from = 0; ; from += PAGE) {
+    const rows = must(await query(from + PAGE).range(from, from + PAGE - 1));
+    all.push(...rows);
+    if (rows.length < PAGE) return all;
+  }
+}
+
 export const FOUNDRY_FIELDS = 'id, slug, name, short_description, city, country, website_url, image_url, created_at, save_count, tags';
 
 export async function fetchCategories() {
@@ -44,15 +55,16 @@ export async function fetchCategories() {
 }
 
 export async function fetchCountries() {
-  const rows = must(await supabase.from('foundries').select('country').not('country', 'is', null));
+  const rows = await fetchAll(() => supabase.from('foundries').select('country').not('country', 'is', null).order('id'));
   return [...new Set(rows.map((r) => r.country))].sort();
 }
 
-export async function searchFoundries({ q, country, style, category, since, sort, limit = 500 }) {
-  return must(await supabase.rpc('search_foundries', {
+export async function searchFoundries({ q, country, style, category, since, sort, limit }) {
+  const search = (max) => supabase.rpc('search_foundries', {
     p_query: q || null, p_country: country || null, p_style: style || null, p_category: category || null,
-    p_since: since || null, p_sort: sort || 'name', p_limit: limit
-  }));
+    p_since: since || null, p_sort: sort || 'name', p_limit: max
+  });
+  return limit ? must(await search(limit)) : fetchAll(search);
 }
 
 export async function fetchLatest(limit = 12) {
