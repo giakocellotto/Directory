@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
-import { ago, place, plural, fmtDate } from '../lib/format.js';
+import { ago, place, plural } from '../lib/format.js';
 import { Avatar } from './SettingsPanels.jsx';
 import { FolderShape } from './FolderIcon.jsx';
 
@@ -14,26 +14,22 @@ export function FoundryTile({ f, index, tools, desc }) {
       <Link to={`/foundries/${f.slug}`} className={`tile${f.image_url ? ' image' : ''}`}>
         {index != null && <span className="t-index">{String(index).padStart(4, '0')}</span>}
         {f.image_url ? (
-          <img src={f.image_url} alt={f.name} loading="lazy" />
+          <><img src={f.image_url} alt={f.name} loading="lazy" /><span className="t-cap" aria-hidden="true">{f.name}</span></>
         ) : (
           <>
             <div className="t-name">{breakable(f.name)}</div>
             {place(f) && <div className="t-sub">{place(f)}</div>}
+            {desc && f.short_description && <div className="t-desc">{f.short_description}</div>}
           </>
         )}
       </Link>
-      <div className="caption">
-        <div className="c-title">{f.name}</div>
-        <div className="c-meta">{place(f) || `Added ${fmtDate(f.created_at)}`}</div>
-        {desc && f.short_description && <div className="c-desc">{f.short_description}</div>}
-      </div>
     </div>
   );
 }
 
-export function FoundryGrid({ items, numbered, captions = true, desc = false }) {
+export function FoundryGrid({ items, numbered, desc = false }) {
   return (
-    <div className={`grid${captions ? ' hover-captions' : ''}`}>
+    <div className="grid">
       {items.map((f, i) => <FoundryTile key={f.id} f={f} index={numbered ? i + 1 : null} desc={desc} />)}
     </div>
   );

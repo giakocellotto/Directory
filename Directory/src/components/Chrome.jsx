@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth.jsx';
 import { Avatar } from './SettingsPanels.jsx';
+import { Lens } from './Dock.jsx';
 
 export function Logo() {
   return (
@@ -20,6 +21,7 @@ export function Header() {
         <Logo />
         <form className="header-search" onSubmit={submit} role="search">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search foundries, cities, styles…" aria-label="Search" />
+          <button aria-label="Search"><Lens /></button>
         </form>
         <nav className="nav" aria-label="Main">
           <NavLink to="/" end>Explore</NavLink>
@@ -41,18 +43,6 @@ export function Header() {
         </div>
       </div>
     </header>
-  );
-}
-
-export function TabBar() {
-  return (
-    <nav className="tabbar" aria-label="Main">
-      <NavLink to="/" end>Explore</NavLink>
-      <NavLink to="/foundries">Foundries</NavLink>
-      <NavLink to="/hot">Hot</NavLink>
-      <NavLink to="/folders">Folders</NavLink>
-      <NavLink to="/search">Search</NavLink>
-    </nav>
   );
 }
 
