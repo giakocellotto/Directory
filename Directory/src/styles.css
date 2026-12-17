@@ -434,14 +434,14 @@ a.tile:hover, .tile.clickable:hover { border-color: var(--line-strong); }
   }
   .dock-clear { position: absolute; right: -4px; top: -4px; width: 38px; height: 38px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
   .dock-clear .lens { margin: 0; }
-  .dock-rest { position: fixed; bottom: max(var(--pad), var(--safe-bottom)); height: 0; visibility: hidden; }
+  .dock-rest { position: fixed; top: 0; bottom: max(var(--pad), var(--safe-bottom)); width: 0; visibility: hidden; pointer-events: none; }
   /* keyboard open: the first row steps aside */
   .dock, .dock-veil { transition: transform .18s ease-out; }
   .dock-main, .dock-about { transition: opacity .15s; }
   .bar-typing .dock-main, .bar-typing .dock-about { opacity: 0; pointer-events: none; }
+  .bar-text .filters > .select, .bar-text .filters > .linkbtn { display: none; } /* typing: results first, the categories come back with the keyboard closed */
   /* Search page: the field is in the bar, at the top only the categories */
   .search-page .page-head { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } /* still there for screen readers */
-  .search-page { min-height: calc(100vh - 100px); } /* room to bring even a single result under the header */
   .dock a:focus-visible { outline: 2px solid var(--black); outline-offset: -2px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
