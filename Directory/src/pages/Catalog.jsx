@@ -37,7 +37,7 @@ export function Hot() {
         </>}
         desc={sel?.note || 'A daily selection of foundries worth your attention, chosen by the editor and refreshed every 24 hours.'} />
       {hot.loading && !hot.data ? <SkeletonGrid /> :
-        hot.data?.items.length ? <FoundryGrid items={hot.data.items} numbered captions={false} desc /> :
+        hot.data?.items.length ? <FoundryGrid items={hot.data.items} numbered desc /> :
         <Empty title="No selection yet">The first Hot selection will appear here as soon as it is published.</Empty>}
     </>
   );
