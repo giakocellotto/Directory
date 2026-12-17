@@ -152,6 +152,7 @@ class Query {
   not(c, op, v) { if (op === 'is' && v === null) this.filters.push((r) => r[c] != null); return this; }
   order(c, { ascending = true } = {}) { this.orders.push([c, ascending]); return this; }
   limit(n) { this.max = n; return this; }
+  range(from, to) { this.from = from; this.max = to - from + 1; return this; }
   maybeSingle() { this.one = 'maybe'; return this; }
   single() { this.one = 'single'; return this; }
   insert(v) { this.op = 'insert'; this.values = Array.isArray(v) ? v : [v]; return this; }
@@ -162,7 +163,7 @@ class Query {
   rows() { return db.t[this.table].filter((r) => visible(this.table, r) && this.filters.every((f) => f(r))); }
   finish(rows) {
     for (const [c, asc] of [...this.orders].reverse()) rows = [...rows].sort((a, b) => (a[c] > b[c] ? 1 : a[c] < b[c] ? -1 : 0) * (asc ? 1 : -1));
-    if (this.max != null) rows = rows.slice(0, this.max);
+    if (this.max != null) rows = rows.slice(this.from || 0, (this.from || 0) + this.max);
     const count = rows.length;
     if (this.opts?.head) return { data: null, count: this.rows().length, error: null };
     let data = rows.map((r) => shape(this.table, r, this.fields));
@@ -307,7 +308,13 @@ export function createDemoClient() {
   db = load();
   return {
     from: (t) => { if (!db.t[t]) throw new Error(`Unknown table ${t}`); return new Query(t); },
-    rpc: async (name, args = {}) => { try { return { data: RPC[name](args), error: null }; } catch (e) { return { data: null, error: err(e.message) }; } },
+    rpc: (name, args = {}) => {
+      const run = async () => { try { return { data: RPC[name](args), error: null }; } catch (e) { return { data: null, error: err(e.message) }; } };
+      return {
+        then: (ok, ko) => run().then(ok, ko),
+        range: async (from, to) => { const r = await run(); return r.error ? r : { ...r, data: r.data.slice(from, to + 1) }; }
+      };
+    },
     auth, storage,
     channel: () => { const ch = { on: () => ch, subscribe: () => ch }; return ch; },
     removeChannel: () => {}
