@@ -1,7 +1,11 @@
+import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { ago, place, plural, fmtDate } from '../lib/format.js';
 import { Avatar } from './SettingsPanels.jsx';
 import { FolderShape } from './FolderIcon.jsx';
+
+/** Names that are web addresses may break before the dot ("fonderie / .download"), never inside a word. */
+const breakable = (name) => name.split(/(?=\.[^\s.]{3,})/).map((part, i) => <Fragment key={i}>{i > 0 && <wbr />}{part}</Fragment>);
 
 export function FoundryTile({ f, index, tools, desc }) {
   return (
@@ -13,7 +17,7 @@ export function FoundryTile({ f, index, tools, desc }) {
           <img src={f.image_url} alt={f.name} loading="lazy" />
         ) : (
           <>
-            <div className="t-name">{f.name}</div>
+            <div className="t-name">{breakable(f.name)}</div>
             {place(f) && <div className="t-sub">{place(f)}</div>}
           </>
         )}
