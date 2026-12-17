@@ -7,7 +7,7 @@ import { useQuery, must, addItem, searchFoundries, fetchMyBlocks, createBlock, F
 import { PageHead } from '../components/Chrome.jsx';
 import { FoundryTile, SkeletonGrid } from '../components/Tiles.jsx';
 import { BlockForm } from './Blocks.jsx';
-import { FolderShape } from '../components/FolderIcon.jsx';
+import FolderIcon from '../components/FolderIcon.jsx';
 import { ago, domain, fmtDate, normalizeUrl, plural } from '../lib/format.js';
 
 export default function BlockDetail() {
@@ -93,7 +93,7 @@ export default function BlockDetail() {
           {mine ? 'Add foundries, links, text, notes, images or other folders.' : 'Nothing has been added yet.'}
         </Empty>
       ) : (
-        <div className={`grid hover-captions${reorder ? ' reordering' : ''}`}>
+        <div className={`grid${reorder ? ' reordering' : ''}`}>
           {items.map((it, i) => (
             <ItemTile key={it.id} item={it} onOpen={() => setOpen(it)}
               tools={mine && (
@@ -120,35 +120,31 @@ export default function BlockDetail() {
 function ItemTile({ item, tools, onOpen }) {
   const t = item.type;
   if (t === 'foundry' && item.foundries) return <FoundryTile f={item.foundries} tools={tools} />;
-  let tile, caption = item.title, meta = '';
-  if (t === 'foundry') { tile = <div className="tile"><div className="t-sub">Foundry removed from the catalogue</div></div>; caption = 'Unavailable'; }
+  let tile;
+  if (t === 'foundry') { tile = <div className="tile"><div className="t-sub">Foundry removed from the catalogue</div></div>; }
   if (t === 'link') {
-    tile = <a className="tile link" href={item.url} target="_blank" rel="noopener noreferrer"><span className="t-kind">Link</span><div className="t-name" style={{ fontSize: 17 }}>{item.title || domain(item.url)}</div><div className="t-domain">{domain(item.url)} ↗</div></a>;
-    caption = item.title || domain(item.url); meta = domain(item.url);
+    tile = <a className="tile link" href={item.url} target="_blank" rel="noopener noreferrer"><span className="t-kind">Link</span><div className="t-name">{item.title || domain(item.url)}</div><div className="t-domain">{domain(item.url)} ↗</div></a>;
   }
   if (t === 'text' || t === 'note') {
     tile = <button className={`tile text clickable ${t}`} onClick={onOpen} style={{ cursor: 'pointer' }}>
       {t === 'note' && <span className="t-kind" style={{ position: 'static', marginBottom: 8 }}>Note</span>}
-      {item.title && t === 'text' && <strong style={{ fontWeight: 'normal', color: 'var(--black)', marginBottom: 8 }}>{item.title}</strong>}
+      {item.title && <strong style={{ fontWeight: 'normal', color: 'var(--black)', marginBottom: 8 }}>{item.title}</strong>}
       <div className="t-body">{item.content}</div>
     </button>;
-    caption = item.title || (t === 'note' ? 'Note' : 'Text'); meta = ago(item.created_at);
   }
   if (t === 'image') {
-    tile = <button className="tile image clickable" onClick={onOpen} style={{ cursor: 'zoom-in', background: 'none' }}><img src={publicUrl('block-images', item.image_path)} alt={item.title || ''} loading="lazy" /></button>;
-    caption = item.title || 'Image'; meta = ago(item.created_at);
+    tile = <button className="tile image clickable" onClick={onOpen} style={{ cursor: 'zoom-in', background: 'none' }}><img src={publicUrl('block-images', item.image_path)} alt={item.title || ''} loading="lazy" />{item.title && <span className="t-cap" aria-hidden="true">{item.title}</span>}</button>;
   }
   if (t === 'block') {
     const b = item.linked;
-    tile = b ? <Link className={`card folder${b.visibility === 'private' ? ' private' : ''}`} to={`/folders/${b.id}`}><FolderShape /><div className="k-title">{b.title}</div><div className="k-meta">Folder · {ago(b.updated_at)}</div></Link>
-      : <div className="card folder"><FolderShape /><div className="k-meta">Private folder</div></div>;
-    caption = b?.title || 'Private folder';
+    // a folder inside a folder keeps the square of its neighbours
+    tile = b ? <Link className="tile" to={`/folders/${b.id}`}><FolderIcon size={34} /><div className="t-name">{b.title}</div><div className="t-sub">{ago(b.updated_at)}</div></Link>
+      : <div className="tile"><FolderIcon size={34} /><div className="t-sub">Private folder</div></div>;
   }
   return (
     <div className="tile-wrap">
       {tools}
       {tile}
-      <div className="caption"><div className="c-title">{caption}</div>{meta && <div className="c-meta">{meta}</div>}</div>
     </div>
   );
 }

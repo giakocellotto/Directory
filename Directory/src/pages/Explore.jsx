@@ -28,7 +28,7 @@ export default function Explore() {
           <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the directory" aria-label="Search the directory" enterKeyHint="search" />
           <button className="btn">Search</button>
         </form>
-        <div className="row small" style={{ marginTop: 16 }}>
+        <div className="row small" style={{ marginTop: 8, gap: 8 }}>
           <Link to="/foundries" className="btn">All Foundries{total.data != null ? ` · ${total.data}` : ''} →</Link>
           <Link to="/hot" className="btn ghost">Hot Foundries</Link>
         </div>
