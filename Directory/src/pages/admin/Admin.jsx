@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '../../lib/supabase.js';
 import { useUi, Loading, ErrorNote } from '../../lib/ui.jsx';
-import { useQuery, must, fetchCategories } from '../../lib/data.js';
+import { useQuery, must, fetchAll, fetchCategories } from '../../lib/data.js';
 import { PageHead } from '../../components/Chrome.jsx';
 import { fmtDate, slugify, place } from '../../lib/format.js';
 import HotAdmin from './HotAdmin.jsx';
@@ -31,8 +31,8 @@ export default function Admin() {
 function CatalogueAdmin() {
   const [filter, setFilter] = useState('');
   const [show, setShow] = useState('all');
-  const q = useQuery(async () => must(await supabase.from('foundries')
-    .select('id, slug, name, city, country, is_published, needs_review, save_count, created_at, updated_at').order('name')), []);
+  const q = useQuery(() => fetchAll(() => supabase.from('foundries')
+    .select('id, slug, name, city, country, is_published, needs_review, save_count, created_at, updated_at').order('name').order('id')), []);
   const rows = useMemo(() => (q.data || []).filter((f) =>
     (show === 'all' || (show === 'review' && f.needs_review) || (show === 'hidden' && !f.is_published)) &&
     `${f.name} ${f.city || ''} ${f.country || ''}`.toLowerCase().includes(filter.toLowerCase())), [q.data, filter, show]);
@@ -169,12 +169,12 @@ function BackupAdmin() {
     setBusy(true);
     try {
       const [foundries, categories, links, selections, hot] = await Promise.all([
-        supabase.from('foundries').select('*').order('name'),
-        supabase.from('categories').select('*'),
-        supabase.from('foundry_categories').select('*'),
-        supabase.from('hot_selections').select('*').order('publish_at'),
-        supabase.from('hot_foundries').select('*')
-      ].map((p) => p.then(must)));
+        () => supabase.from('foundries').select('*').order('name').order('id'),
+        () => supabase.from('categories').select('*').order('id'),
+        () => supabase.from('foundry_categories').select('*').order('foundry_id').order('category_id'),
+        () => supabase.from('hot_selections').select('*').order('publish_at').order('id'),
+        () => supabase.from('hot_foundries').select('*').order('id')
+      ].map(fetchAll));
       const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), foundries, categories, foundry_categories: links, hot_selections: selections, hot_foundries: hot }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
