@@ -1,13 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { startTransition, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth.jsx';
 import { useQuery, fetchCatalogueCount, fetchMyFolderCount, fetchRandomNames } from '../lib/data.js';
 
-/* The floating bar of the phone layout: two rows of glass and one pill.
-   Tap an entry, or drag the pill across the bar (Search included) and let go. */
+/* The floating bar of the phone layout: two rows. The pill slides between Explore and Folders, by tap or by
+   dragging it; About and Search have their own box and simply light up. */
 
 const PATHS = ['/', '/folders', '/about', '/search'];
-const SEARCH = 3;
+const SLIDES = 2; // the first two entries share the pill
 const MOBILE = '(max-width: 760px)';
 
 /** Which entry the current page belongs to (-1 = none, the pill fades out). */
@@ -15,7 +15,7 @@ function entryFor(path) {
   if (path === '/' || path.startsWith('/foundries') || path === '/hot') return 0;
   if (/^\/(folders|blocks|saved|login|signup|forgot|u\/|me)/.test(path)) return 1;
   if (path === '/about') return 2;
-  if (path === '/search') return SEARCH;
+  if (path === '/search') return 3;
   return -1;
 }
 
@@ -31,8 +31,12 @@ function useMedia(query) {
 }
 
 const mix = (a, b, t) => a + (b - a) * t;
-const mixRect = (a, b, t) => ({ x: mix(a.x, b.x, t), y: mix(a.y, b.y, t), w: mix(a.w, b.w, t), h: mix(a.h, b.h, t) });
 const clamp = (v) => Math.min(1, Math.max(0, v));
+/** One step of a spring without bounce: soft start, soft landing, and it can be redirected halfway. */
+const spring = (pos, vel, to, speed, dt) => {
+  const d = pos - to, c = vel + speed * d, e = Math.exp(-speed * dt);
+  return [to + (d + c * dt) * e, (vel - speed * c * dt) * e];
+};
 
 /** The magnifier of every search bar: here and in the desktop header. */
 export const Lens = () => <svg className="lens" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="5.8" cy="5.8" r="4.1" /><path d="M8.9 8.9 12.6 12.6" /></svg>;
@@ -53,95 +57,115 @@ function Bar() {
   const [over, setOver] = useState(null); // entry under the finger while dragging
   const shown = over ?? active;
 
-  const bar = useRef(null);
+  const main = useRef(null);
   const pill = useRef(null);
   const links = useRef([]);
-  const m = useRef({ cur: null, to: null, raf: 0, drag: null, dragged: false });
+  const m = useRef({ cur: null, vel: null, to: null, raf: 0, drag: null, dragged: false, next: null });
+  const at = useRef(active); at.current = shown;
 
-  const rectOf = (i) => {
-    const b = bar.current.getBoundingClientRect(), r = links.current[i].getBoundingClientRect();
-    return { x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height };
+  /** Left and right edge of an entry, inside its box. */
+  const edgesOf = (i) => {
+    const a = links.current[i].getBoundingClientRect(), x = main.current.getBoundingClientRect().left;
+    return { l: a.left - x, r: a.right - x };
   };
-  const paint = ({ x, y, w, h }) => {
-    const s = pill.current.style;
-    s.transform = `translate3d(${x}px, ${y}px, 0)`; s.width = `${w}px`; s.height = `${h}px`;
+  const paint = ({ l, r }) => { const s = pill.current.style; s.transform = `translate3d(${l}px, 0, 0)`; s.width = `${r - l}px`; };
+  const snap = (to) => {
+    const s = m.current;
+    cancelAnimationFrame(s.raf); s.raf = 0;
+    s.cur = { ...to }; s.to = to; s.vel = { l: 0, r: 0 }; paint(to);
   };
-  /** Move the pill towards a rectangle: quick, no bounce. */
+  /** Slide the pill. Its front edge leads and the back one follows, so the white flows across the bar. */
   const go = (to) => {
     const s = m.current;
+    if (!s.cur || still) { snap(to); return; }
     s.to = to;
-    if (!s.cur || still) { s.cur = to; paint(to); return; }
     if (s.raf) return;
     let last = performance.now();
     const step = (now) => {
-      const t = 1 - Math.exp(-Math.min(now - last, 40) / (s.drag ? 34 : 62)); last = now;
-      s.cur = mixRect(s.cur, s.to, t);
-      const far = Math.max(...['x', 'y', 'w', 'h'].map((k) => Math.abs(s.to[k] - s.cur[k])));
-      if (far < 0.3) { s.cur = s.to; paint(s.cur); s.raf = 0; return; }
+      const dt = Math.min(now - last, 34) / 1000; last = now;
+      let far = 0;
+      for (const k of ['l', 'r']) {
+        const front = (s.to[k] > s.cur[k]) === (k === 'r');
+        [s.cur[k], s.vel[k]] = spring(s.cur[k], s.vel[k], s.to[k], s.drag ? 42 : front ? 15 : 11.5, dt);
+        far = Math.max(far, Math.abs(s.to[k] - s.cur[k]), Math.abs(s.vel[k]) / 60);
+      }
+      if (far < 0.2) { snap(s.to); return; }
       paint(s.cur); s.raf = requestAnimationFrame(step);
     };
     s.raf = requestAnimationFrame(step);
   };
 
   useLayoutEffect(() => {
-    if (active < 0) { m.current.cur = null; return; }
-    if (!m.current.drag) go(rectOf(active));
+    const s = m.current;
+    if (s.next == null || s.next === active) { s.next = null; setOver(null); } // two quick taps: wait for the last page
+  }, [pathname, active]);
+  const onPill = shown >= 0 && shown < SLIDES;
+  useLayoutEffect(() => {
+    if (!onPill) { cancelAnimationFrame(m.current.raf); m.current.raf = 0; m.current.cur = null; return; } // the pill fades where it is, and will reappear in the right place
+    if (!m.current.drag) go(edgesOf(shown));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, total.data, mine.data]);
+  }, [shown]);
+  // place it again, without moving, only when the bar itself changes size (rotation, font just loaded)
   useEffect(() => {
-    const place = () => { if (active >= 0 && !m.current.drag) { m.current.cur = null; go(rectOf(active)); } };
-    const ro = new ResizeObserver(place); ro.observe(bar.current);
-    document.fonts?.ready.then(place);
+    let width = 0;
+    const place = () => { if (at.current >= 0 && at.current < SLIDES && !m.current.drag) snap(edgesOf(at.current)); };
+    const ro = new ResizeObserver(([e]) => { if (e.contentRect.width !== width) { width = e.contentRect.width; place(); } });
+    ro.observe(main.current);
+    if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(place);
     return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active]);
+  }, []);
   useEffect(() => () => cancelAnimationFrame(m.current.raf), []);
 
-  /** Finger position → shape of the pill: slides along the first row, widens into Search on the way down. */
-  const follow = (px, py) => {
-    const b = bar.current.getBoundingClientRect();
-    const x = px - b.left, y = py - b.top;
-    const r = [0, 1, 2, 3].map(rectOf), c = r.map((q) => q.x + q.w / 2);
-    const i = x < c[1] ? 0 : 1;
-    const top = mixRect(r[i], r[i + 1], clamp((x - c[i]) / (c[i + 1] - c[i])));
-    const y0 = r[0].y + r[0].h / 2, y1 = r[SEARCH].y + r[SEARCH].h / 2;
-    const down = clamp((y - y0) / (y1 - y0));
-    const s = clamp((down - 0.22) / 0.56), ease = s * s * (3 - 2 * s); // stays on a row, crosses quickly
-    const entry = down > 0.5 ? SEARCH : x < r[1].x ? 0 : x < r[2].x ? 1 : 2;
-    return { rect: mixRect(top, r[SEARCH], ease), entry };
+  /** Finger → pill, only sideways and never beyond Explore and Folders. */
+  const follow = (px) => {
+    const x = px - main.current.getBoundingClientRect().left;
+    const a = edgesOf(0), b = edgesOf(1), ca = (a.l + a.r) / 2, cb = (b.l + b.r) / 2, t = clamp((x - ca) / (cb - ca));
+    return { to: { l: mix(a.l, b.l, t), r: mix(a.r, b.r, t) }, entry: x < b.l ? 0 : 1 };
   };
 
   const onPointerDown = (e) => {
     if (e.button) return;
     m.current.dragged = false;
-    m.current.drag = { id: e.pointerId, x: e.clientX, y: e.clientY, on: false };
+    m.current.drag = { id: e.pointerId, x: e.clientX, on: false };
   };
   const onPointerMove = (e) => {
     const d = m.current.drag;
     if (!d || d.id !== e.pointerId) return;
+    if (!e.buttons) { m.current.drag = null; return; } // released outside the bar
     if (!d.on) {
-      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return;
+      if (Math.abs(e.clientX - d.x) < 6) return;
       d.on = true; m.current.dragged = true;
-      bar.current.setPointerCapture(e.pointerId);
-      if (!m.current.cur) m.current.cur = follow(d.x, d.y).rect;
+      main.current.setPointerCapture(e.pointerId);
+      if (!m.current.cur) snap(follow(d.x).to);
     }
-    const f = follow(e.clientX, e.clientY);
-    setOver(f.entry); go(f.rect); d.entry = f.entry;
+    const f = follow(e.clientX);
+    setOver(f.entry); go(f.to); d.entry = f.entry;
   };
   const end = (e, cancel) => {
     const d = m.current.drag;
     if (!d || d.id !== e.pointerId) return;
     m.current.drag = null;
     if (!d.on) return;
-    setOver(null);
-    if (!cancel && d.entry !== active) { go(rectOf(d.entry)); navigate(PATHS[d.entry]); }
-    else if (active >= 0) go(rectOf(active));
+    if (!cancel && d.entry !== active) visit(d.entry);
+    else { setOver(null); if (active === 0 || active === 1) go(edgesOf(active)); }
+  };
+  /** The pill leaves at once; the page is prepared in the background so that it never stops the movement. */
+  const visit = (i) => {
+    if (pathname === PATHS[i]) { setOver(null); window.scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); return; }
+    m.current.next = i; setOver(i);
+    if (i < SLIDES) go(edgesOf(i));
+    startTransition(() => navigate(PATHS[i]));
+  };
+  const onClick = (e, i) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault(); visit(i);
   };
   // the click that follows a drag must not open the entry where the drag began
   const onClickCapture = (e) => { if (m.current.dragged) { e.preventDefault(); e.stopPropagation(); m.current.dragged = false; } };
 
   const entry = (i, className, children, label) => (
-    <Link to={PATHS[i]} ref={(el) => { links.current[i] = el; }} draggable={false} aria-label={label}
+    <Link to={PATHS[i]} ref={(el) => { links.current[i] = el; }} draggable={false} aria-label={label} onClick={(e) => onClick(e, i)}
       className={`${className}${shown === i ? ' on' : ''}`} aria-current={active === i ? 'page' : undefined}>{children}</Link>
   );
   const count = (n) => n != null && <span className="dock-n">{n.toLocaleString('en-US')}</span>;
@@ -149,20 +173,15 @@ function Bar() {
   return (
     <>
       <div className="dock-veil" aria-hidden="true" />
-      <nav className={`dock${over != null ? ' dragging' : ''}`} aria-label="Main" ref={bar} onClickCapture={onClickCapture}
-        onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={(e) => end(e)} onPointerCancel={(e) => end(e, true)}>
-        <i className="dock-glass g-main" /><i className="dock-glass g-about" /><i className="dock-glass g-search" />
-        <i className="dock-pill" ref={pill} style={{ opacity: shown < 0 ? 0 : 1 }} />
-        <div className="dock-main">
+      <nav className="dock" aria-label="Main">
+        <div className="dock-box dock-main" ref={main} onClickCapture={onClickCapture}
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={(e) => end(e)} onPointerCancel={(e) => end(e, true)}>
+          <i className="dock-pill" ref={pill} style={{ opacity: onPill ? 1 : 0 }} />
           {entry(0, 'dock-a', <><span>Explore</span>{count(total.data)}</>)}
           {entry(1, 'dock-a', <><span>Folders</span>{count(mine.data)}</>)}
         </div>
-        {entry(2, 'dock-a dock-about', <span>About</span>)}
-        {entry(SEARCH, 'dock-a dock-search', <>
-          <span>Search</span>
-          <Suggestion still={still} />
-          <Lens />
-        </>, 'Search')}
+        <div className="dock-box dock-about">{entry(2, 'dock-a', <span>About</span>)}</div>
+        <div className="dock-box dock-search">{entry(3, 'dock-a', <><span>Search</span><Suggestion still={still} /><Lens /></>, 'Search')}</div>
       </nav>
     </>
   );
