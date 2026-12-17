@@ -67,6 +67,28 @@ export async function searchFoundries({ q, country, style, category, since, sort
   return limit ? must(await search(limit)) : fetchAll(search);
 }
 
+export async function fetchCatalogueCount() {
+  const { count, error } = await supabase.from('foundries').select('id', { count: 'exact', head: true }).eq('is_published', true);
+  if (error) throw error;
+  return count;
+}
+
+export async function fetchMyFolderCount(userId) {
+  if (!userId) return null;
+  const { count, error } = await supabase.from('blocks').select('id', { count: 'exact', head: true }).eq('user_id', userId);
+  if (error) throw error;
+  return count;
+}
+
+/** A few foundry names in random order: ids are random, so any slice of the list is a random pick. */
+export async function fetchRandomNames(n = 40) {
+  const total = await fetchCatalogueCount();
+  const from = Math.floor(Math.random() * Math.max(1, total - n));
+  const rows = must(await supabase.from('foundries').select('name').eq('is_published', true).order('id').range(from, from + n - 1));
+  return rows.map((r) => r.name).filter((x) => x.length <= 28)
+    .map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+}
+
 export async function fetchLatest(limit = 12) {
   return must(await supabase.from('foundries').select(FOUNDRY_FIELDS)
     .eq('is_published', true).order('created_at', { ascending: false }).limit(limit));
