@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
-import { ago, place, plural } from '../lib/format.js';
+import { ago, fmtDate, place, plural } from '../lib/format.js';
 import { Avatar } from './SettingsPanels.jsx';
 import { FolderShape } from './FolderIcon.jsx';
 
