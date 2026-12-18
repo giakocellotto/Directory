@@ -9,6 +9,7 @@ import { SavedProvider } from './lib/saved.jsx';
 import { Header, Footer } from './components/Chrome.jsx';
 import Dock from './components/Dock.jsx';
 import ConnectModal from './components/ConnectModal.jsx';
+import Guard from './components/Guard.jsx';
 import Explore from './pages/Explore.jsx';
 import { AllFoundries, SearchPage, Hot } from './pages/Catalog.jsx';
 import FoundryDetail from './pages/FoundryDetail.jsx';
@@ -58,12 +59,13 @@ function ScrollAndRecovery() {
 }
 
 function Shell() {
+  const { pathname, search } = useLocation();
   return (
     <SavedProvider>
       <ScrollAndRecovery />
-      <Header />
+      <Guard silent page={pathname}><Header /></Guard>
       <main className="main">
-        <Routes>
+        <Guard page={pathname + search}><Routes>
           <Route path="/" element={<Explore />} />
           <Route path="/foundries" element={<AllFoundries />} />
           <Route path="/foundries/:slug" element={<FoundryDetail />} />
@@ -85,11 +87,11 @@ function Shell() {
           <Route path="/admin" element={<RequireAdmin><Admin /></RequireAdmin>} />
           <Route path="/admin/foundries/:id" element={<RequireAdmin><FoundryEdit /></RequireAdmin>} />
           <Route path="*" element={<Empty title="Page not found">This page doesn’t exist.</Empty>} />
-        </Routes>
+        </Routes></Guard>
       </main>
-      <Footer />
-      <Dock />
-      <ConnectModal />
+      <Guard silent page={pathname}><Footer /></Guard>
+      <Guard silent page={pathname}><Dock /></Guard>
+      <Guard silent page={pathname}><ConnectModal /></Guard>
     </SavedProvider>
   );
 }
@@ -106,14 +108,16 @@ function NotConfigured() {
 export default function App() {
   if (!configured) return <NotConfigured />;
   return (
-    <Router>
-      <UiProvider>
-        <AuthProvider>
-          <PrefsProvider>
-            <Shell />
-          </PrefsProvider>
-        </AuthProvider>
-      </UiProvider>
-    </Router>
+    <Guard>
+      <Router>
+        <UiProvider>
+          <AuthProvider>
+            <PrefsProvider>
+              <Shell />
+            </PrefsProvider>
+          </AuthProvider>
+        </UiProvider>
+      </Router>
+    </Guard>
   );
 }
