@@ -111,7 +111,7 @@ function Bar() {
   // place it again, without moving, only when the bar itself changes size (rotation, font just loaded)
   useEffect(() => {
     let width = 0;
-    const place = () => { if (at.current >= 0 && at.current < SLIDES && !m.current.drag) snap(edgesOf(at.current)); };
+    const place = () => { if (main.current && at.current >= 0 && at.current < SLIDES && !m.current.drag) snap(edgesOf(at.current)); };
     const ro = new ResizeObserver(([e]) => { if (e.contentRect.width !== width) { width = e.contentRect.width; place(); } });
     ro.observe(main.current);
     if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(place);
@@ -239,6 +239,7 @@ function SearchField({ nav, veil, rest, still, onOpen }) {
     let was = false;
     clearTimeout(later.current);
     const place = (e) => {
+      if (!rest.current) return;
       const open = root.clientHeight - view.height * view.scale > 150;
       // only lengths, no positions: iPhone measures positions from the visible window, other browsers from the page
       const lift = open ? rest.current.offsetHeight + 8 - (view.offsetTop + view.height) : 0;

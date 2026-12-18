@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useQuery, useRealtime, useHot, fetchLatest, fetchPublicBlocks } from '../lib/data.js';
 import { FoundryGrid, BlockCard, SkeletonGrid } from '../components/Tiles.jsx';
 import { Empty } from '../lib/ui.jsx';
@@ -8,8 +7,6 @@ import { supabase } from '../lib/supabase.js';
 import { AppearanceSettings, ProfileSettings } from '../components/SettingsPanels.jsx';
 
 export default function Explore() {
-  const navigate = useNavigate();
-  const [q, setQ] = useState('');
   const latest = useQuery(() => fetchLatest(12), []);
   const total = useQuery(async () => (await supabase.from('foundries').select('id', { count: 'exact', head: true })).count, []);
   const hot = useHot();
@@ -24,13 +21,8 @@ export default function Explore() {
           An independent, continuously updated archive of type foundries from around the world.
           Explore the catalogue, save the studios you love and collect them into your own folders.
         </p>
-        <form className="intro-search" onSubmit={(e) => { e.preventDefault(); navigate(`/search?q=${encodeURIComponent(q.trim())}`); }} role="search">
-          <input className="input" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the directory" aria-label="Search the directory" enterKeyHint="search" />
-          <button className="btn">Search</button>
-        </form>
-        <div className="row small" style={{ marginTop: 8, gap: 8 }}>
+        <div className="intro-links">
           <Link to="/foundries" className="btn">All Foundries{total.data != null ? ` · ${total.data}` : ''} →</Link>
-          <Link to="/hot" className="btn ghost">Hot Foundries</Link>
         </div>
       </div>
 
