@@ -21,8 +21,7 @@ export function AuthProvider({ children }) {
       if (!alive) return;
       setSession(data.session);
       await loadProfile(data.session?.user);
-      setReady(true);
-    });
+    }).catch((e) => console.warn('[Directory] sign-in not restored', e)).finally(() => { if (alive) setReady(true); });
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
       if (event === 'PASSWORD_RECOVERY') setRecovery(true);

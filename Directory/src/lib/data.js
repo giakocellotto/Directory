@@ -25,12 +25,15 @@ export function useRealtime(tables, onChange) {
   const cb = useRef(onChange);
   cb.current = onChange;
   useEffect(() => {
-    const ch = supabase.channel(`rt-${tables.join('-')}-${Math.random().toString(36).slice(2, 7)}`);
-    tables.forEach((t) => ch.on('postgres_changes', { event: '*', schema: 'public', table: t }, () => cb.current()));
-    ch.subscribe();
+    let ch = null;
+    try { // some browsers refuse the live connection (private tabs, strict networks): the page works without it
+      ch = supabase.channel(`rt-${tables.join('-')}-${Math.random().toString(36).slice(2, 7)}`);
+      tables.forEach((t) => ch.on('postgres_changes', { event: '*', schema: 'public', table: t }, () => cb.current()));
+      ch.subscribe();
+    } catch (e) { console.warn('[Directory] live updates off', e); }
     const onVis = () => document.visibilityState === 'visible' && cb.current();
     document.addEventListener('visibilitychange', onVis);
-    return () => { supabase.removeChannel(ch); document.removeEventListener('visibilitychange', onVis); };
+    return () => { if (ch) Promise.resolve(supabase.removeChannel(ch)).catch(() => {}); document.removeEventListener('visibilitychange', onVis); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tables.join(',')]);
 }
