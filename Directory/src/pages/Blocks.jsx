@@ -26,7 +26,7 @@ export function MyBlocks() {
   const [creating, setCreating] = useState(false);
   return (
     <>
-      <PageHead crumbs={[{ label: profile?.username || 'Me', to: profile ? `/u/${profile.username}` : null }, { label: 'My Folders' }]}
+      <PageHead crumbs={[{ label: profile?.username || 'Me', to: profile ? `/u/${profile.username}` : null }, { label: 'Folders' }]}
         meta={q.data && <span>{plural(q.data.length, 'folder')}</span>}
         actions={<button className="btn primary" onClick={() => setCreating(true)}>+ New folder</button>} />
       <MineTabs />

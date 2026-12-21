@@ -33,7 +33,7 @@ export default function BlockDetail() {
   if (q.loading && !q.data) return <><Loading /><SkeletonGrid n={4} /></>;
   if (q.error) return <ErrorNote error={q.error} />;
   if (!q.data) {
-    return <Empty title="Folder not found" action={<Link className="btn" to="/folders">Back to My Folders</Link>}>
+    return <Empty title="Folder not found" action={<Link className="btn" to="/folders">Back to Folders</Link>}>
       It may be private or it may have been deleted.
     </Empty>;
   }
