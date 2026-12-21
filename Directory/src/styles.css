@@ -218,9 +218,10 @@ a.tile:hover, .tile.clickable:hover { border-color: var(--line-strong); }
 
 /* list view */
 .list { border-top: 1px solid var(--line); }
-.list-row { display: grid; grid-template-columns: 1.4fr 1fr 1.6fr 90px; gap: 16px; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 14px; align-items: baseline; }
+.list-row { display: grid; grid-template-columns: 1.4fr 1fr 1.6fr 90px; gap: 16px; padding: 0; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 1.2; align-items: center;
+  height: calc(var(--gap) + 1px); } /* between two rules: the same distance as between two blocks in Explore */
 .list-row:hover { background: linear-gradient(90deg, transparent, var(--wash) 10%, var(--wash) 90%, transparent); }
-.list-row .l-name { color: var(--black); }
+.list-row .l-name { color: var(--black); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .list-row .l-dim { color: var(--grey); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- Foundry detail ------------------------------------------ */
@@ -356,7 +357,7 @@ a.tile:hover, .tile.clickable:hover { border-color: var(--line-strong); }
   .filters .select { flex: 1 1 calc(50% - 8px); min-width: 0; min-height: 38px; }
   .filters .count { width: 100%; margin: 4px 0 0; }
   .btn { min-height: 38px; padding: 8px 14px; }
-  .list-row { grid-template-columns: 1fr 1fr; }
+  .list-row { grid-template-columns: 1fr 1fr; height: calc(var(--gap) * 2 + 1px); } /* twice the gap: 16 px would be too small to tap */
   .list-row .l-desc, .list-row .l-date { display: none; }
   .form-grid { grid-template-columns: 1fr; }
   .modal { padding: 20px 16px calc(20px + var(--safe-bottom)); max-height: 88vh; border-left: 0; border-right: 0; border-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
