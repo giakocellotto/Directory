@@ -1,8 +1,6 @@
-import { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { useAuth } from '../lib/auth.jsx';
 import { Avatar } from './SettingsPanels.jsx';
-import { Lens } from './Dock.jsx';
 
 export function Logo() {
   return (
@@ -12,22 +10,12 @@ export function Logo() {
 
 export function Header() {
   const { user, profile, isAdmin } = useAuth();
-  const navigate = useNavigate();
-  const [q, setQ] = useState('');
-  const submit = (e) => { e.preventDefault(); navigate(`/search?q=${encodeURIComponent(q.trim())}`); };
   return (
     <header className="header">
       <div className="header-inner">
         <Logo />
-        <form className="header-search" onSubmit={submit} role="search">
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search foundries, cities, styles…" aria-label="Search" />
-          <button aria-label="Search"><Lens /></button>
-        </form>
         <nav className="nav" aria-label="Main">
-          <NavLink to="/" end>Explore</NavLink>
-          <NavLink to="/foundries">All Foundries</NavLink>
-          <NavLink to="/hot">Hot</NavLink>
-          <NavLink to="/folders">My Folders</NavLink>
+          <NavLink to="/folders">Folders</NavLink>
           <NavLink to="/saved">Saved</NavLink>
           {isAdmin && <NavLink to="/admin">Admin</NavLink>}
         </nav>

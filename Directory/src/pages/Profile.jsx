@@ -40,7 +40,7 @@ export function Profile() {
         </>}
         desc={p.bio}
         actions={mine && <>
-          <Link to="/folders" className="btn">My Folders</Link>
+          <Link to="/folders" className="btn">Folders</Link>
           <Link to="/saved" className="btn">Saved</Link>
           <Link to="/settings" className="btn">Edit profile</Link>
           {isAdmin && <Link to="/admin" className="btn primary">Admin</Link>}
