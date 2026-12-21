@@ -15,7 +15,6 @@ export function Header() {
       <div className="header-inner">
         <Logo />
         <nav className="nav" aria-label="Main">
-          <NavLink to="/folders">Folders</NavLink>
           <NavLink to="/saved">Saved</NavLink>
           {isAdmin && <NavLink to="/admin">Admin</NavLink>}
         </nav>
