@@ -9,7 +9,7 @@ import { attachOwners } from '../lib/data.js';
 
 const SINCE = { '': null, '7': 7, '30': 30, '365': 365 };
 
-/** Catalogue browser with filters. `withQuery` adds the live search field (Search page). */
+/** Catalogue browser with filters. `withQuery` follows the search typed in the bar (Search page, ?q=). */
 export default function FoundryBrowser({ withQuery = false }) {
   const [params, setParams] = useSearchParams();
   const get = (k) => params.get(k) || '';
@@ -55,10 +55,6 @@ export default function FoundryBrowser({ withQuery = false }) {
 
   return (
     <>
-      {withQuery && (
-        <input className="search-big" autoFocus={!window.matchMedia('(max-width: 760px)').matches} value={q} onChange={(e) => setQ(e.target.value)}
-          placeholder="Name, city, style, typeface…" aria-label="Search the directory" enterKeyHint="search" />
-      )}
       <div className="filters">
         <select className="select" value={get('style')} onChange={(e) => set('style', e.target.value)} aria-label="Style">
           <option value="">All styles</option>

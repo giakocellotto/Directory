@@ -3,12 +3,11 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth.jsx';
 import { useQuery, fetchCatalogueCount, fetchMyFolderCount, fetchRandomNames } from '../lib/data.js';
 
-/* The floating bar of the phone layout: two rows. The pill slides between Explore and Folders, by tap or by
+/* The floating bar, on phones and on desktop: two rows. The pill slides between Explore and Folders, by tap or by
    dragging it; About has its own box and lights up; the second row is the search field itself. */
 
 const PATHS = ['/', '/folders', '/about', '/search'];
 const SLIDES = 2; // the first two entries share the pill
-const MOBILE = '(max-width: 760px)';
 
 /** Which entry the current page belongs to (-1 = none, the pill fades out). */
 function entryFor(path) {
@@ -38,14 +37,10 @@ const spring = (pos, vel, to, speed, dt) => {
   return [to + (d + c * dt) * e, (vel - speed * c * dt) * e];
 };
 
-/** The magnifier of every search bar: here and in the desktop header. */
+/** The magnifier of the search field. */
 export const Lens = () => <svg className="lens" viewBox="0 0 14 14" width="14" height="14" aria-hidden="true"><circle cx="5.8" cy="5.8" r="4.1" /><path d="M8.9 8.9 12.6 12.6" /></svg>;
 
 export default function Dock() {
-  return useMedia(MOBILE) ? <Bar /> : null;
-}
-
-function Bar() {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const navigate = useNavigate();
