@@ -42,7 +42,7 @@ export function Profile() {
         actions={mine && <>
           <Link to="/folders" className="btn">Folders</Link>
           <Link to="/saved" className="btn">Saved</Link>
-          <Link to="/settings" className="btn">Edit profile</Link>
+          <Link to="/settings" className="btn">Settings</Link>
           {isAdmin && <Link to="/admin" className="btn primary">Admin</Link>}
         </>} />
       </div>

@@ -4,7 +4,6 @@ import { FoundryGrid, BlockCard, SkeletonGrid } from '../components/Tiles.jsx';
 import { Empty } from '../lib/ui.jsx';
 import { fmtDate } from '../lib/format.js';
 import { supabase } from '../lib/supabase.js';
-import { AppearanceSettings, ProfileSettings } from '../components/SettingsPanels.jsx';
 
 export default function Explore() {
   const latest = useQuery(() => fetchLatest(12), []);
@@ -49,14 +48,6 @@ export default function Explore() {
           <Empty title="No public folders yet" action={<Link className="btn" to="/folders">Start a folder</Link>}>
             Folders are collections of foundries, links and notes. Make one public and it will appear here.
           </Empty>}
-      </section>
-
-      <section className="section" id="settings">
-        <div className="section-head"><h2>Settings</h2><Link to="/settings">All settings →</Link></div>
-        <h3 className="small muted" style={{ margin: '4px 0 2px' }}>Appearance</h3>
-        <AppearanceSettings />
-        <h3 className="small muted" style={{ margin: '36px 0 2px' }}>Profile</h3>
-        <ProfileSettings />
       </section>
     </>
   );
