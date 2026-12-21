@@ -357,7 +357,7 @@ a.tile:hover, .tile.clickable:hover { border-color: var(--line-strong); }
   .filters .select { flex: 1 1 calc(50% - 8px); min-width: 0; min-height: 38px; }
   .filters .count { width: 100%; margin: 4px 0 0; }
   .btn { min-height: 38px; padding: 8px 14px; }
-  .list-row { grid-template-columns: 1fr 1fr; height: calc(var(--gap) * 2 + 1px); } /* twice the gap: 16 px would be too small to tap */
+  .list-row { grid-template-columns: 1fr 1fr; height: 33px; } /* 32 px between the rules, twice the phone gap: 16 px would be too small to tap; fixed, whatever the grid size */
   .list-row .l-desc, .list-row .l-date { display: none; }
   .form-grid { grid-template-columns: 1fr; }
   .modal { padding: 20px 16px calc(20px + var(--safe-bottom)); max-height: 88vh; border-left: 0; border-right: 0; border-bottom: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
