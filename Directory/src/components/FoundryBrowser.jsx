@@ -15,7 +15,8 @@ export default function FoundryBrowser({ withQuery = false }) {
   const get = (k) => params.get(k) || '';
   const [q, setQ] = useState(get('q'));
   const [debounced, setDebounced] = useState(get('q'));
-  const [view, setView] = useState(() => localStorageGet('tfd.view') || 'grid');
+  // List first: every visit opens in List; a switch to Grid lasts for this visit only
+  const [view, setView] = useState(() => sessionGet('tfd.view') || 'list');
 
   useEffect(() => { const t = setTimeout(() => setDebounced(q), 180); return () => clearTimeout(t); }, [q]);
   useEffect(() => { if (withQuery) set('q', debounced); /* keep URL in sync */ // eslint-disable-next-line
@@ -50,7 +51,7 @@ export default function FoundryBrowser({ withQuery = false }) {
     return attachOwners(data);
   }, [withQuery, debounced]);
 
-  const setViewPersist = (v) => { setView(v); localStorageSet('tfd.view', v); };
+  const setViewPersist = (v) => { setView(v); sessionSet('tfd.view', v); };
   const anyFilter = useMemo(() => ['country', 'style', 'category', 'added'].some((k) => params.get(k)), [params]);
 
   return (
@@ -83,9 +84,9 @@ export default function FoundryBrowser({ withQuery = false }) {
         <span className="count">
           {res.data ? plural(res.data.length, 'foundry', 'foundries') : ' '}
           <span style={{ marginLeft: 12 }}>
-            <button className={`linkbtn${view === 'grid' ? ' muted-dark' : ''}`} style={{ color: view === 'grid' ? 'var(--black)' : undefined }} onClick={() => setViewPersist('grid')}>Grid</button>
+            <button className="linkbtn" aria-pressed={view === 'list'} style={{ color: view === 'list' ? 'var(--black)' : undefined }} onClick={() => setViewPersist('list')}>List</button>
             <span className="muted"> · </span>
-            <button className="linkbtn" style={{ color: view === 'list' ? 'var(--black)' : undefined }} onClick={() => setViewPersist('list')}>List</button>
+            <button className="linkbtn" aria-pressed={view === 'grid'} style={{ color: view === 'grid' ? 'var(--black)' : undefined }} onClick={() => setViewPersist('grid')}>Grid</button>
           </span>
         </span>
       </div>
@@ -114,5 +115,5 @@ export default function FoundryBrowser({ withQuery = false }) {
   );
 }
 
-function localStorageGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
-function localStorageSet(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
+function sessionGet(k) { try { return sessionStorage.getItem(k); } catch { return null; } }
+function sessionSet(k, v) { try { sessionStorage.setItem(k, v); } catch { /* ignore */ } }
